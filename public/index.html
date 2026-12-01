@@ -5,319 +5,507 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Commercial TV Dashboard - Samsung SSSP & LG webOS Signage</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .dropzone.dragover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+        .progress-stripes {
+            background-image: linear-gradient(45deg, rgba(255,255,255,.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.15) 75%, transparent 75%, transparent);
+            background-size: 1rem 1rem;
+            animation: stripes 1s linear infinite;
+        }
+        @keyframes stripes { from { background-position: 1rem 0; } to { background-position: 0 0; } }
+    </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
-    <div class="max-w-6xl mx-auto px-4 py-8">
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         <!-- Header -->
-        <header class="mb-8 border-b border-slate-800 pb-6 flex flex-col md:flex-row md:items-center md:justify-between">
+        <header class="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
-                <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">Commercial TV Fleet Dashboard</h1>
-                <p class="text-slate-400 mt-1">Unified Deployment & URL Manager for Samsung SSSP and LG webOS Signage / Hospitality TVs</p>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Commercial TV Fleet Dashboard</h1>
+                <p class="text-slate-400 mt-1 text-sm">Deploy packages and manage URLs for Samsung SSSP and LG webOS Signage / Hospitality TVs.</p>
             </div>
-            <div class="mt-4 md:mt-0 flex gap-2">
-                <span class="px-3 py-1 bg-blue-900/60 text-blue-300 border border-blue-700/50 rounded-full text-xs font-semibold flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-blue-400"></span> Samsung SSSP Ready
+            <div class="flex gap-2">
+                <span class="px-3 py-1 bg-blue-500/10 text-blue-300 ring-1 ring-blue-500/30 rounded-full text-xs font-medium flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Samsung SSSP
                 </span>
-                <span class="px-3 py-1 bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 rounded-full text-xs font-semibold flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> LG webOS Ready
+                <span class="px-3 py-1 bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/30 rounded-full text-xs font-medium flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> LG webOS
                 </span>
             </div>
         </header>
 
         <!-- Navigation Tabs -->
-        <div class="flex border-b border-slate-800 mb-6 space-x-2">
-            <button onclick="switchTab('deploy')" id="tab-deploy" class="py-2.5 px-4 font-semibold text-sm border-b-2 border-blue-500 text-blue-400 transition">Upload & Package Generator</button>
-            <button onclick="switchTab('devices')" id="tab-devices" class="py-2.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Device & URL Fleet Manager</button>
-            <button onclick="switchTab('files')" id="tab-files" class="py-2.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">Server File Repository</button>
-        </div>
+        <nav class="inline-flex p-1 mb-6 bg-slate-900 rounded-xl ring-1 ring-slate-800 overflow-x-auto max-w-full">
+            <button onclick="switchTab('deploy')" id="tab-deploy" class="tab-btn">Upload & Package</button>
+            <button onclick="switchTab('devices')" id="tab-devices" class="tab-btn">Devices & URLs</button>
+            <button onclick="switchTab('files')" id="tab-files" class="tab-btn">File Repository</button>
+        </nav>
 
         <!-- TAB 1: UPLOAD & DEPLOYMENT -->
-        <div id="section-deploy" class="space-y-8">
+        <section id="section-deploy" class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Samsung SSSP Card -->
-                <div class="bg-slate-800/80 rounded-xl p-6 shadow-xl border border-slate-700/80">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-xl font-semibold text-blue-400">Samsung SSSP Deployment</h2>
-                        <span class="text-xs bg-blue-950 text-blue-300 px-2.5 py-1 rounded border border-blue-800">.wgt / .xml</span>
+                <div class="bg-slate-900 rounded-2xl p-6 ring-1 ring-slate-800 flex flex-col">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-lg font-semibold text-blue-400">Samsung SSSP</h2>
+                        <span class="text-[11px] font-mono bg-blue-500/10 text-blue-300 px-2 py-0.5 rounded ring-1 ring-blue-500/30">.wgt / .xml</span>
                     </div>
-                    <p class="text-sm text-slate-400 mb-4">Upload your Tizen / SSSP widget package (.wgt). Config XML is auto-generated if omitted.</p>
-                    
-                    <form id="samsungUploadForm" class="space-y-4" onsubmit="handleUpload(event, 'samsung')">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Widget File (.wgt)</label>
-                            <input type="file" name="wgtFile" accept=".wgt" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer bg-slate-900 rounded-lg border border-slate-700 p-2">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Config File (sssp_config.xml) - Optional</label>
-                            <input type="file" name="xmlFile" accept=".xml" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer bg-slate-900 rounded-lg border border-slate-700 p-2">
-                        </div>
-                        <button type="submit" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 font-semibold text-sm rounded-lg transition shadow-md">
+                    <p class="text-sm text-slate-400 mb-5">Upload a Tizen / SSSP widget (.wgt). If you leave Config XML empty, <code class="text-slate-300">sssp_config.xml</code> is generated for you, and its version goes up on every upload so TVs pick up the update.</p>
+
+                    <form id="samsungUploadForm" class="space-y-4 flex-1 flex flex-col" onsubmit="handleUpload(event)" data-accent="#3b82f6">
+                        <div class="dropzone-slot" data-name="wgtFile" data-accept=".wgt" data-label="Widget file" data-hint=".wgt package"></div>
+                        <div class="dropzone-slot" data-name="xmlFile" data-accept=".xml" data-label="Config XML" data-hint="sssp_config.xml (optional)"></div>
+                        <label class="block">
+                            <span class="field-label">Version <span class="text-slate-600">(optional — auto-increments if empty)</span></span>
+                            <input type="text" name="version" pattern="\d+(\.\d+){0,3}" placeholder="e.g. 1.0.3" class="field-input font-mono">
+                        </label>
+                        <div class="progress-slot mt-auto"></div>
+                        <button type="submit" class="submit-btn w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-sm rounded-lg transition">
                             Upload Samsung Package
                         </button>
                     </form>
                 </div>
 
-                <!-- LG webOS Signage Card -->
-                <div class="bg-slate-800/80 rounded-xl p-6 shadow-xl border border-slate-700/80">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-xl font-semibold text-emerald-400">LG webOS Deployment</h2>
-                        <span class="text-xs bg-emerald-950 text-emerald-300 px-2.5 py-1 rounded border border-emerald-800">.ipk / .json</span>
+                <!-- LG webOS Card -->
+                <div class="bg-slate-900 rounded-2xl p-6 ring-1 ring-slate-800 flex flex-col">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-lg font-semibold text-emerald-400">LG webOS</h2>
+                        <span class="text-[11px] font-mono bg-emerald-500/10 text-emerald-300 px-2 py-0.5 rounded ring-1 ring-emerald-500/30">.ipk / .json</span>
                     </div>
-                    <p class="text-sm text-slate-400 mb-4">Upload your webOS application package (.ipk). App manifest (appinfo.json) is auto-generated.</p>
-                    
-                    <form id="lgUploadForm" class="space-y-4" onsubmit="handleUpload(event, 'lg')">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">App Package File (.ipk)</label>
-                            <input type="file" name="ipkFile" accept=".ipk" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer bg-slate-900 rounded-lg border border-slate-700 p-2">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">App Info (appinfo.json) - Optional</label>
-                            <input type="file" name="jsonFile" accept=".json" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer bg-slate-900 rounded-lg border border-slate-700 p-2">
-                        </div>
-                        <button type="submit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 font-semibold text-sm rounded-lg transition shadow-md">
+                    <p class="text-sm text-slate-400 mb-5">Upload a webOS app package (.ipk). If you leave App info empty, <code class="text-slate-300">appinfo.json</code> is generated for you.</p>
+
+                    <form id="lgUploadForm" class="space-y-4 flex-1 flex flex-col" onsubmit="handleUpload(event)" data-accent="#10b981">
+                        <div class="dropzone-slot" data-name="ipkFile" data-accept=".ipk" data-label="App package" data-hint=".ipk package"></div>
+                        <div class="dropzone-slot" data-name="jsonFile" data-accept=".json" data-label="App info" data-hint="appinfo.json (optional)"></div>
+                        <label class="block">
+                            <span class="field-label">Version <span class="text-slate-600">(optional — auto-increments if empty)</span></span>
+                            <input type="text" name="version" pattern="\d+(\.\d+){0,3}" placeholder="e.g. 1.0.3" class="field-input font-mono">
+                        </label>
+                        <div class="progress-slot mt-auto"></div>
+                        <button type="submit" class="submit-btn w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-sm rounded-lg transition">
                             Upload LG webOS Package
                         </button>
                     </form>
                 </div>
             </div>
 
-            <!-- Combined Upload Status & Generated URLs -->
-            <div id="uploadStatusCard" class="hidden bg-slate-800 rounded-xl p-6 shadow-xl border border-slate-700">
-                <h2 id="uploadStatusTitle" class="text-xl font-semibold mb-2 text-emerald-400">Deployment Results</h2>
-                <div id="uploadStatusMsg" class="text-sm text-slate-300 mb-4"></div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="urlResultsGrid">
-                    <!-- Dynamic URLs -->
+            <!-- Generated URLs -->
+            <div id="uploadStatusCard" class="hidden bg-slate-900 rounded-2xl p-6 ring-1 ring-slate-800">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <h2 class="text-lg font-semibold">Deployment URLs</h2>
                 </div>
+                <p id="uploadStatusMsg" class="text-sm text-slate-400 mb-4"></p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="urlResultsGrid"></div>
             </div>
-        </div>
+        </section>
 
-        <!-- TAB 2: DEVICE & URL FLEET MANAGER -->
-        <div id="section-devices" class="hidden space-y-6">
-            <div class="bg-slate-800 rounded-xl p-6 shadow-xl border border-slate-700">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+        <!-- TAB 2: DEVICES -->
+        <section id="section-devices" class="hidden">
+            <div class="bg-slate-900 rounded-2xl ring-1 ring-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6">
                     <div>
-                        <h2 class="text-xl font-semibold text-slate-200">Registered Display Devices & URL Targets</h2>
-                        <p class="text-sm text-slate-400 mt-1">Manage target display URLs, IP addresses, and platform assignments for Samsung SSSP & LG webOS.</p>
+                        <h2 class="text-lg font-semibold">Registered Devices</h2>
+                        <p class="text-sm text-slate-400 mt-1">Target URLs, IP addresses and platforms for your displays.</p>
                     </div>
-                    <button onclick="openDeviceModal()" class="mt-4 sm:mt-0 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-semibold transition">
-                        + Register New Device
-                    </button>
+                    <button onclick="openDeviceModal()" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg text-sm font-semibold transition shrink-0">+ Register Device</button>
                 </div>
-
-                <!-- Devices Table -->
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-slate-300">
-                        <thead class="bg-slate-900 text-slate-400 uppercase text-xs">
+                        <thead class="bg-slate-950/50 text-slate-500 uppercase text-[11px] tracking-wider border-y border-slate-800">
                             <tr>
-                                <th class="p-3">Device Name</th>
-                                <th class="p-3">Platform</th>
-                                <th class="p-3">Target URL / App URL</th>
-                                <th class="p-3">IP Address</th>
-                                <th class="p-3">Notes</th>
-                                <th class="p-3 text-right">Action</th>
+                                <th class="px-6 py-3 font-medium">Device</th>
+                                <th class="px-6 py-3 font-medium">Platform</th>
+                                <th class="px-6 py-3 font-medium">Target URL</th>
+                                <th class="px-6 py-3 font-medium">IP</th>
+                                <th class="px-6 py-3 font-medium">Notes</th>
+                                <th class="px-6 py-3"></th>
                             </tr>
                         </thead>
-                        <tbody id="deviceListBody" class="divide-y divide-slate-700">
-                            <!-- Populated by JS -->
-                        </tbody>
+                        <tbody id="deviceListBody" class="divide-y divide-slate-800"></tbody>
                     </table>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- TAB 3: SERVER FILE REPOSITORY -->
-        <div id="section-files" class="hidden space-y-6">
-            <div class="bg-slate-800 rounded-xl p-6 shadow-xl border border-slate-700">
-                <h2 class="text-xl font-semibold mb-4 text-slate-200">All Uploaded Files (.wgt, .xml, .ipk, .json)</h2>
+        <!-- TAB 3: FILES -->
+        <section id="section-files" class="hidden">
+            <div class="bg-slate-900 rounded-2xl ring-1 ring-slate-800">
+                <div class="flex items-center justify-between p-6">
+                    <div>
+                        <h2 class="text-lg font-semibold">Uploaded Files</h2>
+                        <p class="text-sm text-slate-400 mt-1" id="fileSummary">—</p>
+                    </div>
+                    <button onclick="fetchFiles()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition">Refresh</button>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-slate-300">
-                        <thead class="bg-slate-900 text-slate-400 uppercase text-xs">
+                        <thead class="bg-slate-950/50 text-slate-500 uppercase text-[11px] tracking-wider border-y border-slate-800">
                             <tr>
-                                <th class="p-3">Filename</th>
-                                <th class="p-3">Size</th>
-                                <th class="p-3">Direct URL</th>
-                                <th class="p-3">Action</th>
+                                <th class="px-6 py-3 font-medium">Filename</th>
+                                <th class="px-6 py-3 font-medium text-right">Size</th>
+                                <th class="px-6 py-3 font-medium">Modified</th>
+                                <th class="px-6 py-3 font-medium">URL</th>
+                                <th class="px-6 py-3"></th>
                             </tr>
                         </thead>
-                        <tbody id="fileListBody" class="divide-y divide-slate-700">
-                            <!-- Populated by JS -->
-                        </tbody>
+                        <tbody id="fileListBody" class="divide-y divide-slate-800"></tbody>
                     </table>
                 </div>
             </div>
-        </div>
+        </section>
     </div>
 
     <!-- Register Device Modal -->
-    <div id="deviceModal" class="fixed inset-0 bg-black/70 flex items-center justify-center hidden z-50 p-4">
-        <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-md w-full p-6 shadow-2xl">
-            <h3 class="text-xl font-semibold text-white mb-4">Register Display Device / URL</h3>
+    <div id="deviceModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if (event.target === this) closeDeviceModal()">
+        <div class="bg-slate-900 ring-1 ring-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-lg font-semibold mb-4">Register Device</h3>
             <form id="deviceForm" onsubmit="saveDevice(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Device Name / Location</label>
-                    <input type="text" id="devName" required placeholder="e.g. Lobby Display 01" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Platform</label>
-                    <select id="devPlatform" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none">
+                <label class="block">
+                    <span class="field-label">Device name / location</span>
+                    <input type="text" id="devName" required placeholder="Lobby Display 01" class="field-input">
+                </label>
+                <label class="block">
+                    <span class="field-label">Platform</span>
+                    <select id="devPlatform" class="field-input">
                         <option value="Samsung SSSP">Samsung SSSP (Tizen)</option>
                         <option value="LG webOS">LG webOS Signage</option>
                     </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Target URL / App URL</label>
-                    <input type="url" id="devUrl" required placeholder="https://yourserver.com/uploads/app.wgt or URL Launcher" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">IP Address (Optional)</label>
-                    <input type="text" id="devIp" placeholder="192.168.1.50" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Notes (Optional)</label>
-                    <input type="text" id="devNotes" placeholder="Floor 1 Reception" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none">
+                </label>
+                <label class="block">
+                    <span class="field-label">Target URL / App URL</span>
+                    <input type="url" id="devUrl" required placeholder="https://yourserver.com/uploads/app.wgt" class="field-input">
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="block">
+                        <span class="field-label">IP address</span>
+                        <input type="text" id="devIp" placeholder="192.168.1.50" class="field-input">
+                    </label>
+                    <label class="block">
+                        <span class="field-label">Notes</span>
+                        <input type="text" id="devNotes" placeholder="Floor 1 Reception" class="field-input">
+                    </label>
                 </div>
                 <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeDeviceModal()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg text-sm font-medium transition">Cancel</button>
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-semibold transition">Save Device</button>
+                    <button type="button" onclick="closeDeviceModal()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg text-sm font-medium transition">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg text-sm font-semibold transition">Save Device</button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- Toasts -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 items-end"></div>
+
+    <style type="text/tailwindcss">
+        .tab-btn { @apply px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-100 transition whitespace-nowrap; }
+        .tab-btn.active { @apply bg-slate-800 text-white shadow; }
+        .field-label { @apply block text-xs font-medium text-slate-400 mb-1.5; }
+        .field-input { @apply w-full bg-slate-950 ring-1 ring-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder:text-slate-600 focus:ring-2 focus:ring-blue-500 focus:outline-none; }
+    </style>
+
     <script>
+        // ---------- Helpers ----------
+        const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+            return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+        }
+
+        function formatDuration(sec) {
+            if (!isFinite(sec) || sec < 0) return '—';
+            if (sec < 60) return `${Math.ceil(sec)}s`;
+            return `${Math.floor(sec / 60)}m ${Math.ceil(sec % 60)}s`;
+        }
+
+        function toast(message, type = 'info') {
+            const colors = { success: 'ring-emerald-500/40 text-emerald-200', error: 'ring-red-500/40 text-red-200', info: 'ring-slate-600 text-slate-200' };
+            const el = document.createElement('div');
+            el.className = `bg-slate-900 ring-1 ${colors[type]} shadow-xl rounded-lg px-4 py-2.5 text-sm max-w-sm transition-all duration-300 opacity-0 translate-y-2`;
+            el.textContent = message;
+            document.getElementById('toastContainer').appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 3500);
+        }
+
+        // ---------- Tabs ----------
         function switchTab(tab) {
             ['deploy', 'devices', 'files'].forEach(t => {
-                document.getElementById(`section-${t}`).classList.add('hidden');
-                document.getElementById(`tab-${t}`).className = "py-2.5 px-4 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+                document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
             });
-            document.getElementById(`section-${tab}`).classList.remove('hidden');
-            document.getElementById(`tab-${tab}`).className = "py-2.5 px-4 font-semibold text-sm border-b-2 border-blue-500 text-blue-400 transition";
-            
             if (tab === 'files') fetchFiles();
             if (tab === 'devices') fetchDevices();
         }
 
-        async function handleUpload(e, type) {
+        // ---------- Drop zones ----------
+        function buildDropzone(slot, accent) {
+            const { name, accept, label, hint } = slot.dataset;
+            slot.innerHTML = `
+                <span class="field-label">${label}</span>
+                <label class="dropzone flex items-center gap-3 border-2 border-dashed border-slate-700 hover:border-slate-500 rounded-xl px-4 py-3 cursor-pointer transition" style="--accent:${accent}">
+                    <input type="file" name="${name}" accept="${accept}" class="sr-only">
+                    <svg class="w-6 h-6 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                    <div class="min-w-0 flex-1">
+                        <div class="dz-title text-sm text-slate-300 truncate">Drop file or <span class="underline" style="color:${accent}">browse</span></div>
+                        <div class="dz-sub text-xs text-slate-500">${hint}</div>
+                    </div>
+                    <button type="button" class="dz-clear hidden text-slate-500 hover:text-slate-200 text-lg leading-none px-1" title="Remove">&times;</button>
+                </label>`;
+
+            const zone = slot.querySelector('.dropzone');
+            const input = slot.querySelector('input');
+            const title = slot.querySelector('.dz-title');
+            const sub = slot.querySelector('.dz-sub');
+            const clear = slot.querySelector('.dz-clear');
+            const defaultTitle = title.innerHTML;
+
+            const render = () => {
+                const file = input.files[0];
+                if (file) {
+                    title.textContent = file.name;
+                    title.classList.replace('text-slate-300', 'text-white');
+                    sub.textContent = formatBytes(file.size);
+                    clear.classList.remove('hidden');
+                    zone.classList.replace('border-dashed', 'border-solid');
+                    zone.style.borderColor = accent;
+                } else {
+                    title.innerHTML = defaultTitle;
+                    title.classList.replace('text-white', 'text-slate-300');
+                    sub.textContent = hint;
+                    clear.classList.add('hidden');
+                    zone.classList.replace('border-solid', 'border-dashed');
+                    zone.style.borderColor = '';
+                }
+            };
+
+            input.addEventListener('change', render);
+            clear.addEventListener('click', (e) => { e.preventDefault(); input.value = ''; render(); });
+            ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('dragover'); }));
+            ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('dragover'); }));
+            zone.addEventListener('drop', e => {
+                const file = e.dataTransfer.files[0];
+                if (!file) return;
+                const ext = '.' + file.name.split('.').pop().toLowerCase();
+                if (ext !== accept) { toast(`${label} must be a ${accept} file`, 'error'); return; }
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+                render();
+            });
+            input._render = render;
+        }
+
+        document.querySelectorAll('form[data-accent]').forEach(form => {
+            form.querySelectorAll('.dropzone-slot').forEach(slot => buildDropzone(slot, form.dataset.accent));
+        });
+
+        // ---------- Upload with progress ----------
+        const activeUploads = new Map();
+
+        function renderProgress(slot, accent) {
+            slot.innerHTML = `
+                <div class="rounded-xl bg-slate-950 ring-1 ring-slate-800 p-3">
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="up-status font-medium text-slate-200">Uploading…</span>
+                        <span class="up-pct font-mono text-slate-300">0%</span>
+                    </div>
+                    <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div class="up-bar h-full rounded-full progress-stripes transition-[width] duration-200 ease-out" style="width:0%;background-color:${accent}"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2 font-mono">
+                        <span class="up-bytes">0 B / 0 B</span>
+                        <span class="up-speed"></span>
+                        <button type="button" class="up-cancel text-red-400 hover:text-red-300 font-sans font-medium">Cancel</button>
+                    </div>
+                </div>`;
+            return {
+                status: slot.querySelector('.up-status'),
+                pct: slot.querySelector('.up-pct'),
+                bar: slot.querySelector('.up-bar'),
+                bytes: slot.querySelector('.up-bytes'),
+                speed: slot.querySelector('.up-speed'),
+                cancel: slot.querySelector('.up-cancel'),
+            };
+        }
+
+        function handleUpload(e) {
             e.preventDefault();
             const form = e.target;
+            if (activeUploads.has(form)) return;
+
             const formData = new FormData(form);
-            const statusCard = document.getElementById('uploadStatusCard');
-            const statusMsg = document.getElementById('uploadStatusMsg');
-            const statusTitle = document.getElementById('uploadStatusTitle');
-            const urlGrid = document.getElementById('urlResultsGrid');
+            const pkgField = form.id === 'samsungUploadForm' ? 'wgtFile' : 'ipkFile';
+            const pkg = formData.get(pkgField);
+            if (!(pkg instanceof File) || !pkg.name) { toast(`Choose a ${pkgField === 'wgtFile' ? '.wgt' : '.ipk'} package first`, 'error'); return; }
+            // Drop empty file entries so the server doesn't receive blank parts
+            for (const [k, v] of [...formData.entries()]) if (v instanceof File && v.size === 0 && !v.name) formData.delete(k);
 
-            statusCard.classList.remove('hidden');
-            statusMsg.textContent = 'Uploading files to server...';
-            statusTitle.textContent = 'Processing Upload...';
-            urlGrid.innerHTML = '';
+            const accent = form.dataset.accent;
+            const slot = form.querySelector('.progress-slot');
+            const btn = form.querySelector('.submit-btn');
+            const ui = renderProgress(slot, accent);
+            btn.disabled = true;
 
-            try {
-                const res = await fetch('/upload', { method: 'POST', body: formData });
-                const data = await res.json();
-                if (data.success) {
-                    statusTitle.textContent = 'Deployment Files Generated Successfully!';
-                    statusMsg.textContent = data.message;
-                    
-                    let html = '';
-                    if (data.wgtUrl) {
-                        html += urlInputHtml('Samsung Widget URL (.wgt)', data.wgtUrl, 'wgtUrlInput');
-                    }
-                    if (data.xmlUrl) {
-                        html += urlInputHtml('Samsung Config XML URL (sssp_config.xml)', data.xmlUrl, 'xmlUrlInput');
-                    }
-                    if (data.ipkUrl) {
-                        html += urlInputHtml('LG webOS App Package URL (.ipk)', data.ipkUrl, 'ipkUrlInput');
-                    }
-                    if (data.jsonUrl) {
-                        html += urlInputHtml('LG webOS App Info URL (appinfo.json)', data.jsonUrl, 'jsonUrlInput');
-                    }
-                    urlGrid.innerHTML = html;
+            const xhr = new XMLHttpRequest();
+            activeUploads.set(form, xhr);
+            const startTime = performance.now();
+
+            xhr.upload.addEventListener('progress', (ev) => {
+                if (!ev.lengthComputable) return;
+                const pct = (ev.loaded / ev.total) * 100;
+                const elapsed = (performance.now() - startTime) / 1000;
+                const speed = elapsed > 0 ? ev.loaded / elapsed : 0;
+                const eta = speed > 0 ? (ev.total - ev.loaded) / speed : Infinity;
+                ui.bar.style.width = pct.toFixed(1) + '%';
+                ui.pct.textContent = Math.floor(pct) + '%';
+                ui.bytes.textContent = `${formatBytes(ev.loaded)} / ${formatBytes(ev.total)}`;
+                ui.speed.textContent = `${formatBytes(speed)}/s · ${formatDuration(eta)} left`;
+                if (ev.loaded >= ev.total) {
+                    ui.status.textContent = 'Processing on server…';
+                    ui.speed.textContent = '';
+                }
+            });
+
+            const finish = (ok, message) => {
+                activeUploads.delete(form);
+                btn.disabled = false;
+                ui.cancel.remove();
+                ui.bar.classList.remove('progress-stripes');
+                ui.status.textContent = message;
+                ui.status.className = `up-status font-medium ${ok ? 'text-emerald-400' : 'text-red-400'}`;
+                if (ok) {
+                    ui.bar.style.width = '100%';
+                    ui.pct.textContent = '100%';
+                } else {
+                    ui.bar.style.backgroundColor = '#ef4444';
+                }
+                setTimeout(() => { if (!activeUploads.has(form)) slot.innerHTML = ''; }, ok ? 4000 : 8000);
+            };
+
+            xhr.addEventListener('load', () => {
+                let data;
+                try { data = JSON.parse(xhr.responseText); } catch { data = { success: false, error: `Server error (${xhr.status})` }; }
+                if (xhr.status >= 200 && xhr.status < 300 && data.success) {
+                    finish(true, 'Upload complete');
+                    toast('Upload complete', 'success');
+                    showResults(data);
                     form.reset();
+                    form.querySelectorAll('input[type=file]').forEach(i => i._render && i._render());
                     fetchFiles();
                 } else {
-                    throw new Error(data.error || 'Upload failed');
+                    finish(false, data.error || 'Upload failed');
+                    toast(data.error || 'Upload failed', 'error');
                 }
-            } catch (err) {
-                statusTitle.textContent = 'Upload Error';
-                statusMsg.textContent = err.message;
-            }
+            });
+            xhr.addEventListener('error', () => { finish(false, 'Network error'); toast('Network error during upload', 'error'); });
+            xhr.addEventListener('abort', () => { finish(false, 'Upload cancelled'); toast('Upload cancelled'); });
+            ui.cancel.addEventListener('click', () => xhr.abort());
+
+            xhr.open('POST', '/upload');
+            xhr.send(formData);
         }
 
-        function urlInputHtml(label, url, id) {
-            return `
+        function showResults(data) {
+            const card = document.getElementById('uploadStatusCard');
+            const rows = [
+                ['SSSP URL Launcher (set this on the TV)', data.ssspFolderUrl],
+                ['Samsung Widget (.wgt)', data.wgtUrl],
+                [`Samsung sssp_config.xml${data.xmlGenerated ? ' (generated)' : ''}`, data.xmlUrl],
+                ['LG webOS Package (.ipk)', data.ipkUrl],
+                [`LG appinfo.json${data.jsonGenerated ? ' (generated)' : ''}`, data.jsonUrl],
+            ].filter(([, url]) => url);
+            const parts = [];
+            if (data.appName) parts.push(`Samsung app “${data.appName}” → version ${data.version || 'from your XML'}`);
+            if (data.lgAppName) parts.push(`LG app “${data.lgAppName}” → version ${data.lgVersion || 'from your JSON'}`);
+            document.getElementById('uploadStatusMsg').textContent = parts.join(' · ') || data.message;
+            document.getElementById('urlResultsGrid').innerHTML = rows.map(([label, url]) => `
                 <div>
-                    <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">${label}:</span>
-                    <div class="flex items-center">
-                        <input type="text" id="${id}" value="${url}" readonly class="w-full bg-slate-900 border border-slate-700 rounded-l-lg p-2 text-xs text-slate-300 select-all">
-                        <button onclick="copyToClipboard('${id}')" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-r-lg text-xs font-medium transition">Copy</button>
+                    <span class="field-label">${escapeHtml(label)}</span>
+                    <div class="flex">
+                        <input type="text" value="${escapeHtml(url)}" readonly class="w-full min-w-0 bg-slate-950 ring-1 ring-slate-700 rounded-l-lg px-3 py-2 text-xs font-mono text-slate-300" onclick="this.select()">
+                        <button onclick="copyText(this.previousElementSibling.value, this)" class="bg-slate-800 hover:bg-slate-700 ring-1 ring-slate-700 px-3 rounded-r-lg text-xs font-medium transition w-16">Copy</button>
                     </div>
-                </div>
-            `;
+                </div>`).join('');
+            card.classList.remove('hidden');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
+        async function copyText(text, btn) {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const ta = Object.assign(document.createElement('textarea'), { value: text });
+                document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+            }
+            if (btn) { const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = old, 1500); }
+            else toast('Copied to clipboard', 'success');
+        }
+
+        // ---------- Files ----------
         async function fetchFiles() {
+            const tbody = document.getElementById('fileListBody');
             try {
                 const res = await fetch('/files');
                 const data = await res.json();
-                if (data.success) {
-                    const tbody = document.getElementById('fileListBody');
-                    tbody.innerHTML = '';
-                    if (data.files.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">No files uploaded yet.</td></tr>`;
-                        return;
-                    }
-                    data.files.forEach(file => {
-                        if (file.name === 'devices.json') return; // skip internal database file
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td class="p-3 font-medium text-white">${file.name}</td>
-                            <td class="p-3">${(file.size / 1024).toFixed(2)} KB</td>
-                            <td class="p-3"><a href="${file.url}" target="_blank" class="text-blue-400 hover:underline truncate block max-w-xs">${file.url}</a></td>
-                            <td class="p-3"><a href="${file.url}" download class="bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded text-xs">Download</a></td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
+                if (!data.success) throw new Error(data.error);
+                const total = data.files.reduce((s, f) => s + f.size, 0);
+                document.getElementById('fileSummary').textContent = `${data.files.length} file${data.files.length === 1 ? '' : 's'} · ${formatBytes(total)}`;
+                if (data.files.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-slate-500">No files uploaded yet.</td></tr>`;
+                    return;
                 }
+                tbody.innerHTML = data.files.map(file => `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="px-6 py-3 font-medium text-white">${escapeHtml(file.name)}</td>
+                        <td class="px-6 py-3 text-right font-mono text-xs text-slate-400">${formatBytes(file.size)}</td>
+                        <td class="px-6 py-3 text-xs text-slate-400 whitespace-nowrap">${new Date(file.updatedAt).toLocaleString()}</td>
+                        <td class="px-6 py-3"><a href="${escapeHtml(file.url)}" target="_blank" class="text-blue-400 hover:underline truncate block max-w-xs font-mono text-xs">${escapeHtml(file.url)}</a></td>
+                        <td class="px-6 py-3 text-right whitespace-nowrap">
+                            <button onclick="copyText('${escapeHtml(file.url)}')" class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded text-xs">Copy URL</button>
+                            <a href="${escapeHtml(file.url)}" download class="bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded text-xs ml-1">Download</a>
+                        </td>
+                    </tr>`).join('');
             } catch (err) {
-                console.error('Error fetching files:', err);
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-red-400">Failed to load files: ${escapeHtml(err.message)}</td></tr>`;
             }
         }
 
+        // ---------- Devices ----------
         async function fetchDevices() {
+            const tbody = document.getElementById('deviceListBody');
             try {
                 const res = await fetch('/api/devices');
                 const data = await res.json();
-                if (data.success) {
-                    const tbody = document.getElementById('deviceListBody');
-                    tbody.innerHTML = '';
-                    if (data.devices.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No devices registered yet. Click "Register New Device" to add one.</td></tr>`;
-                        return;
-                    }
-                    data.devices.forEach(dev => {
-                        const badgeColor = dev.platform.includes('Samsung') ? 'bg-blue-900/50 text-blue-300 border-blue-700' : 'bg-emerald-900/50 text-emerald-300 border-emerald-700';
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td class="p-3 font-medium text-white">${dev.name}</td>
-                            <td class="p-3"><span class="px-2 py-0.5 rounded text-xs border ${badgeColor}">${dev.platform}</span></td>
-                            <td class="p-3"><a href="${dev.url}" target="_blank" class="text-blue-400 hover:underline truncate block max-w-xs">${dev.url}</a></td>
-                            <td class="p-3">${dev.ip || '-'}</td>
-                            <td class="p-3 text-slate-400">${dev.notes || '-'}</td>
-                            <td class="p-3 text-right">
-                                <button onclick="deleteDevice('${dev.id}')" class="bg-red-900/50 hover:bg-red-900 text-red-300 border border-red-700 px-2.5 py-1 rounded text-xs">Delete</button>
-                            </td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
+                if (!data.success) throw new Error(data.error);
+                if (data.devices.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-10 text-center text-slate-500">No devices registered yet.</td></tr>`;
+                    return;
                 }
+                tbody.innerHTML = data.devices.map(dev => {
+                    const badge = dev.platform.includes('Samsung') ? 'bg-blue-500/10 text-blue-300 ring-blue-500/30' : 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30';
+                    return `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="px-6 py-3 font-medium text-white">${escapeHtml(dev.name)}</td>
+                        <td class="px-6 py-3"><span class="px-2 py-0.5 rounded text-xs ring-1 ${badge} whitespace-nowrap">${escapeHtml(dev.platform)}</span></td>
+                        <td class="px-6 py-3"><a href="${escapeHtml(dev.url)}" target="_blank" class="text-blue-400 hover:underline truncate block max-w-xs font-mono text-xs">${escapeHtml(dev.url)}</a></td>
+                        <td class="px-6 py-3 font-mono text-xs">${escapeHtml(dev.ip || '—')}</td>
+                        <td class="px-6 py-3 text-slate-400">${escapeHtml(dev.notes || '—')}</td>
+                        <td class="px-6 py-3 text-right">
+                            <button onclick="deleteDevice('${escapeHtml(dev.id)}')" class="text-red-400 hover:text-red-300 hover:bg-red-500/10 px-2.5 py-1 rounded text-xs">Delete</button>
+                        </td>
+                    </tr>`;
+                }).join('');
             } catch (err) {
-                console.error('Error fetching devices:', err);
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-10 text-center text-red-400">Failed to load devices: ${escapeHtml(err.message)}</td></tr>`;
             }
         }
 
         function openDeviceModal() {
             document.getElementById('deviceModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('devName').focus(), 0);
         }
 
         function closeDeviceModal() {
@@ -325,16 +513,17 @@
             document.getElementById('deviceForm').reset();
         }
 
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDeviceModal(); });
+
         async function saveDevice(e) {
             e.preventDefault();
             const payload = {
-                name: document.getElementById('devName').value,
+                name: document.getElementById('devName').value.trim(),
                 platform: document.getElementById('devPlatform').value,
-                url: document.getElementById('devUrl').value,
-                ip: document.getElementById('devIp').value,
-                notes: document.getElementById('devNotes').value
+                url: document.getElementById('devUrl').value.trim(),
+                ip: document.getElementById('devIp').value.trim(),
+                notes: document.getElementById('devNotes').value.trim()
             };
-
             try {
                 const res = await fetch('/api/devices', {
                     method: 'POST',
@@ -342,41 +531,30 @@
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                if (data.success) {
-                    closeDeviceModal();
-                    fetchDevices();
-                } else {
-                    alert('Error: ' + data.error);
-                }
+                if (!data.success) throw new Error(data.error);
+                closeDeviceModal();
+                toast('Device saved', 'success');
+                fetchDevices();
             } catch (err) {
-                alert('Error saving device: ' + err.message);
+                toast('Error saving device: ' + err.message, 'error');
             }
         }
 
         async function deleteDevice(id) {
-            if (!confirm('Are you sure you want to delete this device?')) return;
+            if (!confirm('Delete this device?')) return;
             try {
-                const res = await fetch(`/api/devices/${id}`, { method: 'DELETE' });
+                const res = await fetch(`/api/devices/${encodeURIComponent(id)}`, { method: 'DELETE' });
                 const data = await res.json();
-                if (data.success) {
-                    fetchDevices();
-                } else {
-                    alert('Error deleting device');
-                }
+                if (!data.success) throw new Error(data.error);
+                toast('Device deleted', 'success');
+                fetchDevices();
             } catch (err) {
-                alert('Error: ' + err.message);
+                toast('Error: ' + err.message, 'error');
             }
         }
 
-        function copyToClipboard(elementId) {
-            const input = document.getElementById(elementId);
-            input.select();
-            input.setSelectionRange(0, 99999);
-            navigator.clipboard.writeText(input.value);
-            alert('Copied to clipboard: ' + input.value);
-        }
-
         // Initial load
+        switchTab('deploy');
         fetchFiles();
     </script>
 </body>
